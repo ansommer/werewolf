@@ -1085,7 +1085,7 @@ function startNight() {
       order: "🌙",
       icon: "🌙",
       imageUrl: "",
-      script: `${appCfg.callPhrase}, close your eyes.`
+      script: "Players, close your eyes."
     },
     ...ordered,
     {
@@ -1118,7 +1118,11 @@ function renderCurrentNightCard() {
   const btn = document.getElementById("btn-advance-night");
   btn.textContent = nightPos === nightSequence.length - 1 ? "Day Phase" : "Next";
 
-  narrate(item.script);
+  if (nightPos === 0) {
+    playOpeningClip();
+  } else {
+    narrate(item.script);
+  }
 
   const fill = document.getElementById("step-progress");
   fill.style.width = "0%";
@@ -1148,8 +1152,22 @@ function nextNightRole() {
 
 function repeatAudio() {
   if (nightSequence[nightPos]) {
-    narrate(nightSequence[nightPos].script);
+    if (nightPos === 0) playOpeningClip();
+    else narrate(nightSequence[nightPos].script);
   }
+}
+
+function playOpeningClip() {
+  const clip = document.getElementById("opening-clip");
+  if (!clip) {
+    narrate("Players, close your eyes.");
+    return;
+  }
+  window.speechSynthesis.cancel();
+  clip.pause();
+  clip.currentTime = 0;
+  clip.onended = () => narrate("Players, close your eyes.");
+  clip.play().catch(() => narrate("Players, close your eyes."));
 }
 
 /* ============================================================================
@@ -1217,5 +1235,6 @@ function applySettings() {
 // Initialize
 applyStarterSet();
 </script>
+<audio id="opening-clip" preload="auto" src="Everyonecloseeyes.m4a"></audio>
 </body>
 </html>
